@@ -1,0 +1,133 @@
+CREATE TABLE IF NOT EXISTS authors (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  display_name VARCHAR(190) NOT NULL,
+  email VARCHAR(190) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS categories (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(190) NOT NULL,
+  slug VARCHAR(190) NOT NULL UNIQUE,
+  parent_id BIGINT UNSIGNED NULL,
+  FOREIGN KEY (parent_id) REFERENCES categories(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS articles (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  author_id BIGINT UNSIGNED NULL,
+  title TEXT NOT NULL,
+  slug VARCHAR(255) NOT NULL,
+  body LONGTEXT NOT NULL,
+  excerpt TEXT NULL,
+  status ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  published_at DATETIME NULL,
+  featured_image VARCHAR(1024) NULL,
+  narration_url VARCHAR(1024) NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX articles_published (status, published_at),
+  INDEX articles_slug (slug),
+  FOREIGN KEY (author_id) REFERENCES authors(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS article_categories (
+  article_id BIGINT UNSIGNED NOT NULL,
+  category_id BIGINT UNSIGNED NOT NULL,
+  PRIMARY KEY (article_id, category_id),
+  FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE,
+  FOREIGN KEY (category_id) REFERENCES categories(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS pages (
+  id BIGINT UNSIGNED PRIMARY KEY,
+  author_id BIGINT UNSIGNED NULL,
+  title TEXT NOT NULL,
+  slug VARCHAR(255) NOT NULL,
+  body LONGTEXT NOT NULL,
+  status ENUM('draft','published') NOT NULL DEFAULT 'draft',
+  published_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY pages_slug (slug),
+  FOREIGN KEY (author_id) REFERENCES authors(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS admin_users (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(190) NOT NULL,
+  email VARCHAR(190) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  role ENUM('owner','editor','reporter') NOT NULL DEFAULT 'reporter',
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS legacy_routes (
+  path VARCHAR(512) PRIMARY KEY,
+  article_id BIGINT UNSIGNED NOT NULL,
+  FOREIGN KEY (article_id) REFERENCES articles(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS site_settings (
+  setting_key VARCHAR(100) PRIMARY KEY,
+  setting_value TEXT NOT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS article_tags (
+  article_id BIGINT UNSIGNED NOT NULL,
+  tag_name VARCHAR(100) NOT NULL,
+  PRIMARY KEY(article_id,tag_name),
+  INDEX article_tag_lookup(tag_name),
+  FOREIGN KEY(article_id) REFERENCES articles(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS article_meta (
+  article_id BIGINT UNSIGNED NOT NULL,
+  meta_key VARCHAR(100) NOT NULL,
+  meta_value TEXT NOT NULL,
+  PRIMARY KEY(article_id,meta_key),
+  FOREIGN KEY(article_id) REFERENCES articles(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS article_revisions (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  article_id BIGINT UNSIGNED NOT NULL,
+  editor_id BIGINT UNSIGNED NULL,
+  title TEXT NOT NULL,
+  body LONGTEXT NOT NULL,
+  excerpt TEXT NULL,
+  featured_image VARCHAR(1024) NULL,
+  narration_url VARCHAR(1024) NULL,
+  status ENUM('draft','published') NOT NULL,
+  published_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX revision_article(article_id,created_at),
+  FOREIGN KEY(article_id) REFERENCES articles(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS article_autosaves (
+  article_id BIGINT UNSIGNED PRIMARY KEY,
+  editor_id BIGINT UNSIGNED NULL,
+  title TEXT NOT NULL,
+  body LONGTEXT NOT NULL,
+  excerpt TEXT NULL,
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  FOREIGN KEY(article_id) REFERENCES articles(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS article_trash (
+  article_id BIGINT UNSIGNED PRIMARY KEY,
+  old_status ENUM('draft','published') NOT NULL,
+  old_published_at DATETIME NULL,
+  trashed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY(article_id) REFERENCES articles(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS article_views (
+  article_id BIGINT UNSIGNED PRIMARY KEY,
+  view_count BIGINT UNSIGNED NOT NULL DEFAULT 0,
+  last_viewed_at DATETIME NULL,
+  FOREIGN KEY(article_id) REFERENCES articles(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

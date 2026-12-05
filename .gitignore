@@ -1,0 +1,31 @@
+# Local configuration and credentials
+/config.php
+/config.migrated.php
+/wordpress-source.php
+/.env
+/.env.*
+!/.env.example
+
+# Local databases, exports, backups, and generated runtime data
+/*.sql
+!/schema.sql
+!/seed-categories.sql
+/storage/*
+!/storage/.gitkeep
+/backup/
+/backups/
+/database/
+/logs/
+/AI_PROJECT_HANDOFF.md
+/wordpress-source.example.php
+
+# Uploaded newsroom media is local content, not application source
+/public/uploads/*
+!/public/uploads/.gitkeep
+
+# Local/editor/OS files
+/.idea/
+/.vscode/
+/.phpunit.cache/
+Thumbs.db
+.DS_Store

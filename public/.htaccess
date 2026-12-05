@@ -1,0 +1,27 @@
+Options -Indexes
+RewriteEngine On
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 7 days"
+  ExpiresByType application/javascript "access plus 7 days"
+  ExpiresByType image/webp "access plus 30 days"
+  ExpiresByType image/avif "access plus 30 days"
+  ExpiresByType image/jpeg "access plus 30 days"
+  ExpiresByType image/png "access plus 30 days"
+  ExpiresByType image/gif "access plus 30 days"
+</IfModule>
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain text/css application/javascript application/json image/svg+xml
+</IfModule>
+<IfModule mod_headers.c>
+  <FilesMatch "\.(webp|avif|jpe?g|png|gif)$">
+    Header set Cache-Control "public, max-age=2592000"
+  </FilesMatch>
+</IfModule>
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^wp-content/uploads/(.+)\.(?:jpe?g|png|gif|avif)$ wp-content/uploads/$1.webp [L,T=image/webp]
+RewriteRule ^archives/category/([^/]+)/page/([0-9]+)/?$ index.php?category=$1&list_page=$2 [L,QSA]
+RewriteRule ^archives/category/([^/]+)/?$ index.php?category=$1 [L,QSA]
+RewriteRule ^archives/([0-9]+)/?$ index.php?article=$1 [L,QSA]
+RewriteRule ^category/([^/]+)/?$ index.php?category=$1 [L,QSA]
+RewriteRule ^page/([^/]+)/?$ index.php?page_slug=$1 [L,QSA]
