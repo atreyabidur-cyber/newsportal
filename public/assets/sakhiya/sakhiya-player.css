@@ -1,0 +1,43 @@
+/* Sakhiya news reader – light, GPU-friendly (transform/opacity only), no layout thrash on low-end phones. */
+.sk-reader{--sk-blue:#09255d;--sk-red:#a9082b;--sk-ink:#071b3c;margin:18px 0 22px;color:var(--sk-ink);font-family:"Hind Siliguri","Mukta","Noto Sans Devanagari",system-ui,sans-serif}
+.sk-card{padding:12px 14px;border:1px solid #d6dfef;border-radius:16px;background:linear-gradient(180deg,#f7f9fe,#eef3fb);box-shadow:0 6px 20px #09255d14}
+.sk-reader[hidden],.sk-reader [hidden]{display:none!important}
+.sk-row{display:flex;align-items:center;gap:12px;min-height:52px}
+.sk-main{position:relative;flex:none;width:52px;height:52px;border:0;border-radius:50%;background:linear-gradient(145deg,#0d3a86,var(--sk-blue));color:#fff;cursor:pointer;display:grid;place-items:center;box-shadow:0 6px 14px #09255d40;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+.sk-main:active{transform:scale(.94)}
+.sk-main:focus-visible,.sk-btn:focus-visible,.sk-bar:focus-visible{outline:3px solid #f0b429;outline-offset:2px}
+.sk-ico{display:grid;place-items:center}
+.sk-ico svg{width:26px;height:26px;fill:currentColor}
+.sk-spin{position:absolute;inset:-3px;border-radius:50%;border:3px solid transparent;border-top-color:var(--sk-red);opacity:0;pointer-events:none}
+.sk-reader[data-state=loading] .sk-spin,.sk-reader[data-state=buffering] .sk-spin{opacity:1;animation:sk-rot 1s linear infinite}
+.sk-meta{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.3}
+.sk-title{font-size:1.08rem;font-weight:700;color:var(--sk-blue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-sub{font-size:.9rem;color:#4b5b75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sk-extra{display:none;align-items:center;gap:2px;flex:none}
+.sk-reader.sk-active .sk-extra{display:flex}
+.sk-btn{min-width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:var(--sk-blue);cursor:pointer;display:grid;place-items:center;font:700 .95rem/1 "Hind Siliguri",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+.sk-btn svg{width:22px;height:22px;fill:currentColor}
+.sk-btn:active{background:#09255d14}
+.sk-speed{background:#09255d12;padding:0 10px;margin:0 2px}
+.sk-bar{position:relative;height:5px;margin:10px 2px 0;border-radius:3px;background:#cfd9ec;overflow:hidden;cursor:pointer}
+.sk-bar:before{content:"";position:absolute;inset:-12px 0}   /* bigger tap area, same look */
+.sk-bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,var(--sk-red),#d52142);transform-origin:0 50%;transform:scaleX(0);transition:transform .35s ease}
+.sk-bar i.sk-indet{width:40%;transform:none;animation:sk-slide 1.2s ease-in-out infinite}
+.sk-note{margin:8px 2px 0;font-size:.88rem;line-height:1.45;color:#4b5b75}
+.sk-reader[data-state=error] .sk-note{color:var(--sk-red)}
+.sk-reader[data-state=error] .sk-main{background:linear-gradient(145deg,#c40d33,var(--sk-red))}
+
+/* reading position inside the story */
+.sk-now{background:linear-gradient(90deg,#fff3c7,#fff9e3);box-shadow:-10px 0 0 #fff3c7,10px 0 0 #fff9e3;border-radius:4px;transition:background .25s ease}
+
+/* while listening, the controls float at the bottom of the screen (any scroll position, any width) */
+.sk-reader.sk-active .sk-card{position:fixed;left:0;right:0;margin:0 auto;bottom:calc(10px + env(safe-area-inset-bottom,0px));width:min(720px,calc(100% - 20px));z-index:2147483000;background:#f4f7fd;box-shadow:0 10px 34px #09255d55;animation:sk-up .22s ease-out}
+.sk-has-bar body{padding-bottom:110px}
+@keyframes sk-up{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
+@media (max-width:820px){.sk-title{font-size:1rem}}
+@media (max-width:460px){.sk-reader.sk-active .sk-title{display:none}.sk-reader.sk-active .sk-sub{font-size:.95rem;color:var(--sk-blue);font-weight:600}}
+@media (max-width:380px){.sk-btn{min-width:40px}.sk-main{width:48px;height:48px}.sk-prev{display:none}}
+@keyframes sk-rot{to{transform:rotate(360deg)}}
+@keyframes sk-slide{0%{transform:translateX(-100%)}100%{transform:translateX(250%)}}
+@media (prefers-reduced-motion:reduce){.sk-reader.sk-active .sk-card{animation:none}.sk-spin{animation:none!important;border-color:var(--sk-red);opacity:.5}.sk-bar i,.sk-now{transition:none}.sk-bar i.sk-indet{animation:none;width:100%;opacity:.5}}
+@media print{.sk-reader{display:none}}

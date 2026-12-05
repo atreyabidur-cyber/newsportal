@@ -131,6 +131,8 @@ if ($article) {
 }
 $title = $page ? $page['title'] : ($article ? $article['title'] : ($categoryName ?: 'ताजा समाचार'));
 $articleMeta=$article?article_meta_values($pdo,(int)$article['id']):[];
+// Sakhiya v2b on-device news reader: on for every published story unless the editor switched narration off.
+$sakhiyaReader=$article && (($articleMeta['narration_enabled']??'1')!=='0');
 $seoTitle=(string)($articleMeta['seo_title']??$title);
 $seoDescription=(string)($articleMeta['seo_description']??($article['excerpt']??'निष्कर्ष न्यूजका ताजा समाचार, विचार र विशेष सामग्री।'));
 $socialTitle=(string)($articleMeta['social_title']??$seoTitle);
@@ -164,6 +166,7 @@ $dayPeriod = $currentHour < 12 ? 'बिहान' : ($currentHour < 16 ? 'द�
     <link rel="stylesheet" href="/assets/site-art-direction.css?v=15">
     <link rel="stylesheet" href="/assets/article-refinements.css?v=5">
     <link rel="stylesheet" href="/assets/scrollbar.css?v=1">
+    <?php if ($article && $sakhiyaReader): ?><link rel="stylesheet" href="/assets/sakhiya/sakhiya-player.css?v=<?=(int)@filemtime(__DIR__.'/assets/sakhiya/sakhiya-player.css')?>"><?php endif ?>
 </head>
 <body>
 <header class="public-header">
@@ -209,6 +212,7 @@ $dayPeriod = $currentHour < 12 ? 'बिहान' : ($currentHour < 16 ? 'द�
                 <?php if ($article['featured_image']): ?><img class="article-image" src="<?=e(media_url($article['featured_image']))?>" alt="<?=e($article['title'])?>" decoding="async" fetchpriority="high"><?php endif ?>
                 <?php if ($article['excerpt']): ?><p class="article-lead"><?=e($article['excerpt'])?></p><?php endif ?>
                 <?php if ($article['narration_url'] && ($articleMeta['narration_enabled']??'1')!=='0'): ?><div class="audio-box"><strong>यो समाचार सुन्नुहोस्</strong><audio controls preload="none" src="<?=e(media_url($article['narration_url']))?>"></audio></div><?php endif ?>
+                <?php if ($sakhiyaReader): ?><div data-sakhiya-reader data-base="/assets/sakhiya/" data-ver="v2b-1" hidden></div><?php endif ?>
                 <div class="article-body"><?=safe_article_html($article['body'])?></div>
             </article>
             <aside class="article-sidebar" aria-label="थप समाचार र विषयहरू">
@@ -301,5 +305,6 @@ $dayPeriod = $currentHour < 12 ? 'बिहान' : ($currentHour < 16 ? 'द�
 </footer>
 <script src="/assets/nepali-clock.js?v=2" defer></script>
 <?php if($article): ?><script src="/assets/daily-quiz.js?v=2" defer></script><?php endif ?>
+<?php if($article && $sakhiyaReader): ?><script src="/assets/sakhiya/sakhiya-player.js?v=<?=(int)@filemtime(__DIR__.'/assets/sakhiya/sakhiya-player.js')?>" defer></script><?php endif ?>
 </body>
 </html>
