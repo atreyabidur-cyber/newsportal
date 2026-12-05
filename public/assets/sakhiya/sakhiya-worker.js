@@ -5,8 +5,8 @@
  *
  *  - Everything (engine, model, lexicon) is self-hosted and kept in the Cache Storage, so it downloads once and then
  *    works offline.
- *  - Text arrives sentence by sentence; each sentence is returned as soon as it is ready (streaming), with the same
- *    pause hierarchy / breath / gain smoothing as Sakhiya's long-form reader (prosody.js sayLong).
+ *  - Text arrives sentence by sentence; each sentence is returned as soon as it is ready (streaming). All sentences use the
+ *    same voice controls, the same loudness and a fixed pause hierarchy, so the voice stays steady through a long story.
  */
 'use strict';
 self.window = self;
@@ -26,9 +26,15 @@ var MANIFEST = [   // [path, decoded bytes (for the progress bar), content type]
 ];
 var TOTAL = MANIFEST.reduce(function (a, m) { return a + m[1]; }, 0);
 var SPEAKER = 2, BASE_RATE = 1.12;   // v2b ships the Sakhiya voice as speaker 2; 1.12 is the tempo the v2b family is tuned for
+/* Steady news-reader voice.  Every sentence is synthesised with IDENTICAL voice controls, so the reader sounds like the same
+ * person from the first paragraph to the last (earlier builds gave each sentence its own pitch/tempo offset, which made the voice
+ * rise and fall in a repeating pattern in every paragraph).  PITCH_SCALE narrows the intonation range: at the Studio default of 1.12
+ * every sentence began ~7 semitones above the voice's centre (325 Hz vs 210 Hz); at 0.55 it begins ~4 semitones above, which reads
+ * as a calm bulletin voice. */
+var PITCH_SHIFT = -0.02, PITCH_SCALE = 0.55, TARGET_RMS = 0.085, LIMIT_KNEE = 0.8;
 
 var mem = {};            // in-memory fallback when Cache Storage is unavailable
-var tts = null, gPrev = null, loaded = {};
+var tts = null, loaded = {};
 
 function post(m, tr) { self.postMessage(m, tr || []); }
 function abs(path) { return new URL(path, BASE).href + '?v=' + encodeURIComponent(VER); }
@@ -104,20 +110,30 @@ function noise(n, seed, lp) {   // deterministic coloured noise (same generator 
   return o;
 }
 
+function pauseMs(kind, words, paraEnd) {   // fixed pause hierarchy (no per-sentence jitter): sentence < question / exclamation < paragraph
+  var ms = paraEnd ? 820 : (kind === 'q' ? 300 : (kind === 'excl' ? 280 : 250));
+  if (!paraEnd && words >= 14) ms += 70;
+  return ms;
+}
+function soften(x) {   // transparent soft limiter: leaves everything below the knee untouched, never rescales a whole sentence
+  var ax = Math.abs(x);
+  if (ax <= LIMIT_KNEE) return x;
+  var o = LIMIT_KNEE + (0.97 - LIMIT_KNEE) * Math.tanh((ax - LIMIT_KNEE) / (0.97 - LIMIT_KNEE));
+  return x < 0 ? -o : o;
+}
+
 async function speak(j) {
-  var SK = self.SK, sr = tts.cfg.sample_rate;
-  if (j.reset) gPrev = null;
-  var sh = SK.sentenceShift(j.si, j.n, j.si === 0, j.si === j.n - 1), w, i;
+  var SK = self.SK, sr = tts.cfg.sample_rate, w, i;
   try {
     var r = await tts.say(j.text, {
-      lang: 'ne', spk: SPEAKER, style: 'neutral', _long: false, plan_index: j.k,
-      rate: BASE_RATE * j.speed * sh[1], pitch_shift: -0.02 + sh[0], pitch_scale: 1.12, energy_scale: 1.0, pause_scale: 1.0
+      lang: 'ne', spk: SPEAKER, style: 'neutral', _long: false, plan_index: 0,
+      rate: BASE_RATE * j.speed, pitch_shift: PITCH_SHIFT, pitch_scale: PITCH_SCALE, energy_scale: 1.0, pause_scale: 1.0
     });
     w = r.wav;
   } catch (e) { w = new Float32Array(0); }
   if (!w || w.length < 64) w = new Float32Array(Math.round(0.15 * sr));
   else {
-    // trim silence, level to a steady loudness across sentences, soft edges (as in sayLong)
+    // trim silence, bring EVERY sentence to the same loudness (no carry-over from the previous one), soft edges
     var a0 = 0, a1 = w.length, pk0 = 1e-6;
     for (i = 0; i < w.length; i++) { var v = Math.abs(w[i]); if (v > pk0) pk0 = v; }
     var th = pk0 * 0.01;
@@ -126,25 +142,22 @@ async function speak(j) {
     a0 = Math.max(0, a0 - Math.round(0.025 * sr)); a1 = Math.min(w.length, a1 + Math.round(0.09 * sr));
     w = w.slice(a0, a1);
     var e = 0; for (i = 0; i < w.length; i++) e += w[i] * w[i];
-    var rms = Math.sqrt(e / Math.max(1, w.length)) + 1e-9, g = clamp(0.085 / rms, 0.6, 1.6);
-    gPrev = gPrev === null ? g : 0.45 * gPrev + 0.55 * g;
+    var rms = Math.sqrt(e / Math.max(1, w.length)) + 1e-9, g = clamp(TARGET_RMS / rms, 0.5, 2.0);
     var nf = Math.min(Math.round(0.045 * sr), w.length >> 1), ni = Math.min(Math.round(0.006 * sr), w.length >> 1);
-    for (i = 0; i < w.length; i++) w[i] *= gPrev;
+    for (i = 0; i < w.length; i++) w[i] = soften(w[i] * g);
     for (i = 0; i < nf; i++) w[w.length - 1 - i] *= 0.5 - 0.5 * Math.cos(Math.PI * i / nf);
     for (i = 0; i < ni; i++) w[i] *= 0.5 - 0.5 * Math.cos(Math.PI * i / ni);
   }
   var gap = 0, seg = null;
-  if (!j.last) {   // pause hierarchy: sentence < question/exclamation < paragraph, plus a soft breath after long phrases
-    var words = j.text.split(/\s+/).length, gk = j.paraEnd ? 'para' : j.kind;
-    gap = Math.round(SK.pauseMs(gk, words, j.k) * sr / 1000); seg = new Float32Array(gap);
-    if (j.paraEnd || words >= 13) {
+  if (!j.last) {
+    var words = j.text.split(/\s+/).length;
+    gap = Math.round(pauseMs(j.kind, words, j.paraEnd) * sr / 1000); seg = new Float32Array(gap);
+    if (j.paraEnd) {   // a soft breath between paragraphs only
       var bl = Math.round(0.34 * sr), amp = Math.pow(10, -40 / 20) * 3.2, nz = noise(bl, 17 + j.k, 0.35), st = gap - bl - Math.round(0.08 * sr);
       if (st > 0) for (var q = 0; q < bl; q++) { var t = q / bl, env = Math.pow(t < 0.55 ? 0.5 - 0.5 * Math.cos(Math.PI * t / 0.55) : 0.5 + 0.5 * Math.cos(Math.PI * (t - 0.55) / 0.45), 1.5); seg[st + q] += nz[q] * env * amp; }
     }
   }
   var out = new Float32Array(w.length + gap); out.set(w, 0); if (seg) out.set(seg, w.length);
-  var pk = 1e-6; for (var z = 0; z < out.length; z++) { var av = Math.abs(out[z]); if (av > pk) pk = av; }
-  if (pk > 0.89) { var sc = 0.89 / pk; for (var y = 0; y < out.length; y++) out[y] *= sc; }
   post({ t: 'audio', gen: j.gen, idx: j.idx, pcm: out, sr: sr, speechSamples: w.length }, [out.buffer]);
 }
 

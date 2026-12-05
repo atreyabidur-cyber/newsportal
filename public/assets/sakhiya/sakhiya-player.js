@@ -15,6 +15,7 @@
 
   var BASE = new URL(root.getAttribute('data-base') || '/assets/sakhiya/', location.href).href;
   var VER = root.getAttribute('data-ver') || '1';
+  var REV = root.getAttribute('data-rev') || VER;   // worker script revision: a code fix reaches readers at once without re-downloading the 14 MB voice
   var CACHE = 'sakhiya-v2b-' + VER;
   var DOWNLOAD_MB = 14;
   var LOOKAHEAD = 16;            // seconds of speech to keep synthesised ahead (small = light on battery and memory)
@@ -160,7 +161,7 @@
   function startWorker() {
     if (S.worker) return;
     var w;
-    try { w = new Worker(BASE + 'sakhiya-worker.js?v=' + encodeURIComponent(VER)); } catch (e) { return fail('इस ब्राउजरमा आवाज चल्न सकेन।'); }
+    try { w = new Worker(BASE + 'sakhiya-worker.js?r=' + encodeURIComponent(REV)); } catch (e) { return fail('इस ब्राउजरमा आवाज चल्न सकेन।'); }
     S.worker = w; S.ready = false; S.dl = S.cached ? 1 : 0;
     w.onmessage = function (ev) {
       var m = ev.data;

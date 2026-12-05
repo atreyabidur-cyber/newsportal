@@ -33,6 +33,7 @@ Every published story has a listen button that reads the story aloud in Nepali w
 - **Never blocks the page.** Nothing loads until the button is tapped (the page only adds ~20 KB of JS/CSS). The first sentence streams as soon as it is ready; the rest is synthesised ~16 s ahead and played gaplessly.
 - **Low-end phones.** Single-threaded WASM, bounded look-ahead, the worker is freed after 90 s of inactivity, and browsers without WebAssembly SIMD / Web Workers simply do not see the button.
 - **One-time download (~14 MB, ~13 MB compressed), then offline.** Engine, model and lexicon are stored in Cache Storage (`sakhiya-v2b-<ver>`). Bump `data-ver` in `public/index.php` to roll out a new model.
+- **Steady voice.** Every sentence uses identical voice controls (`PITCH_SHIFT`, `PITCH_SCALE`), the same loudness and a fixed pause hierarchy (all in `sakhiya-worker.js`), so the voice does not drift through a long story. Worker-code fixes reach readers immediately (the worker URL carries a file-mtime `data-rev`) without re-downloading the voice.
 - **Phone friendly controls.** Floating player, previous/next paragraph, 4 speeds, tap-to-seek, current paragraph highlighted and followed, lock-screen controls (Media Session).
 - **Editors:** the "Sakhiya narration" card in the story editor switches the button on/off per story (on by default).
 
