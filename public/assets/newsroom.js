@@ -236,6 +236,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const button = $('#open-media-library');
     if (button) { button.replaceChildren(); const img = document.createElement('img'); img.className = 'cms-preview-image'; img.id = 'featured-preview'; img.src = media.url; img.alt = 'Featured image'; button.append(img); const label = document.createElement('span'); label.textContent = 'Change image'; button.append(label); }
   }));
+  document.querySelectorAll('[data-ad-image-input]').forEach(button => button.addEventListener('click', () => {
+    openMediaPicker(media => {
+      const field = document.getElementById(button.dataset.adImageInput || '');
+      const preview = document.getElementById(button.dataset.adPreview || '');
+      if (field) { field.value = media.url; field.dispatchEvent(new Event('input', { bubbles: true })); }
+      if (preview) { preview.src = media.url; preview.hidden = false; }
+    });
+  }));
+  document.querySelectorAll('.cms-ad-image-input').forEach(field => field.addEventListener('input', () => {
+    const preview = field.closest('.cms-ad-add-form')?.querySelector('.cms-ad-add-preview img');
+    if (preview && field.value.trim()) { preview.src = field.value.trim(); preview.hidden = false; }
+    else if (preview) { preview.removeAttribute('src'); preview.hidden = true; }
+  }));
   document.querySelectorAll('[data-close-media]').forEach(button => button.addEventListener('click', () => mediaDialog?.close()));
   let searchTimer;
   $('#media-search')?.addEventListener('input', event => { clearTimeout(searchTimer); searchTimer = setTimeout(() => loadLibrary(event.target.value), 55); });

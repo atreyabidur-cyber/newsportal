@@ -258,7 +258,7 @@ body{font-family:"Hind Siliguri","Mukta","Noto Sans Devanagari",sans-serif;color
 .breaking a{font-size:1.27rem}
 .main-content{padding-top:22px}
 .latest-block .content-heading.latest-heading{margin-top:18px;margin-bottom:30px}
-.latest-heading h1{font-family:"Poppins","Hind Siliguri",sans-serif;font-size:2.55rem;font-weight:800;line-height:1.18;letter-spacing:-.035em}
+.latest-heading h1{font-size:2.55rem;font-weight:800;line-height:1.18;letter-spacing:-.035em}
 .latest-card.lead-card:after,.latest-card:not(.lead-card):after{inset:30% 0 0;background:linear-gradient(180deg,transparent 12%,#07112688 50%,#31000ced 100%)}
 .latest-card.lead-card .news-card-copy,.latest-card:not(.lead-card) .news-card-copy{bottom:clamp(22px,4vw,42px)}
 .category-pair{gap:18px;margin:34px 0 6px}
@@ -309,6 +309,10 @@ body{font-family:"Hind Siliguri","Mukta","Noto Sans Devanagari",sans-serif;color
 /* Shared column width and consistent card system across every category. */
 :root{--content-max:1200px;--side-space:38px}
 .wrap{width:min(var(--content-max),calc(100% - (var(--side-space) * 2)))}
+@media(max-width:820px){.wrap{width:calc(100% - 44px)}}
+@media(max-width:620px){.wrap{width:calc(100% - 28px)}}
+@media(max-width:820px){.category-nav,.breaking{width:calc(100% - 44px)}}
+@media(max-width:620px){.category-nav,.breaking{width:calc(100% - 28px)}}
 .brand-row,.category-nav,.breaking,.main-content,.footer-columns{max-width:var(--content-max)}
 .category-nav{width:min(var(--content-max),calc(100% - (var(--side-space) * 2)));margin-left:auto;margin-right:auto}
 .category-nav .wrap{width:100%;max-width:none}
@@ -365,7 +369,7 @@ body{font-family:"Hind Siliguri","Mukta","Noto Sans Devanagari",sans-serif;color
 .category-section:not(.category-pair-section) .category-stories{grid-template-rows:auto;grid-auto-rows:auto}
 .category-section:not(.category-pair-section) .category-story:first-child{grid-row:auto!important;grid-column:auto!important}
 .category-section[data-category=country] .category-story{transform:none!important;align-self:stretch}
-.category-section[data-category=sports] .content-heading h2{color:#09255d}
+.category-section[data-category=sports] .content-heading h2{color:#fff}
 .category-section.layout-2 .content-heading{position:relative;z-index:2}
 .category-section.layout-2 .content-heading h2{color:#fff}
 /* Restrained abstract circles echo the blue category explorer without crowding headlines. */
@@ -379,8 +383,9 @@ body{font-family:"Hind Siliguri","Mukta","Noto Sans Devanagari",sans-serif;color
 .category-pair::before{top:auto;bottom:-130px;right:-70px;border-color:#ffffff25;box-shadow:0 0 0 26px #ffffff0b,0 0 0 56px #ffffff06}
 .category-pair-section{position:relative;z-index:1}
 @media(max-width:620px){.category-section:not(.category-pair-section)::before{width:190px;height:190px}.category-section:not(.category-pair-section)::after{width:210px;height:210px}}
-/* Sports uses the clean white style; its title must stay dark over white. */
-.category-section[data-category=sports] .content-heading h2{color:#09255d!important}
+/* खेलकुद (sports) heading is white over the dark category panel. */
+.category-section[data-category=sports] .content-heading h2,
+.category-section[data-category=khelkud] .content-heading h2{color:#fff!important}
 .category-section:not(.category-pair-section) .category-stories{align-items:stretch!important;grid-template-rows:auto}
 .category-section:not(.category-pair-section) .category-story{align-self:stretch!important}
 .category-section:not(.category-pair-section) .category-story>a{height:100%}
@@ -388,7 +393,7 @@ body{font-family:"Hind Siliguri","Mukta","Noto Sans Devanagari",sans-serif;color
 /* Article reading layout: align to the site grid and keep the story compact. */
 .article-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,330px);gap:22px;align-items:start}
 .story-article.article{width:100%;max-width:none;margin:0;padding:clamp(18px,2.3vw,30px);border-radius:18px}
-.story-header h1{font-family:"Poppins","Hind Siliguri",sans-serif;font-size:clamp(1.85rem,2.7vw,2.65rem);font-weight:700;line-height:1.42;margin:8px 0}
+.story-header h1{font-size:clamp(1.85rem,2.7vw,2.65rem);font-weight:700;line-height:1.42;margin:8px 0}
 .story-article .byline{font-size:.86rem}
 .story-article .article-image{width:100%;height:auto;max-height:680px;aspect-ratio:16/9;object-fit:contain;background:#edf2f8;border-radius:12px;margin:18px 0}
 .story-article .article-lead{margin:14px 0;font-size:1.08rem;line-height:1.8}
@@ -420,7 +425,8 @@ body{font-family:"Hind Siliguri","Mukta","Noto Sans Devanagari",sans-serif;color
 .article-category-section{position:relative;isolation:isolate;overflow:hidden;margin:18px 0;padding:18px;border:1px solid;border-radius:20px;box-shadow:0 12px 28px #0b2c5716}
 .article-category-section:before{position:absolute;z-index:-1;right:-70px;top:-120px;width:260px;height:260px;border:1px solid #ffffff30;border-radius:50%;box-shadow:0 0 0 25px #ffffff10,0 0 0 55px #ffffff08;content:""}
 .article-category-blue{background:linear-gradient(125deg,#092653,#154980);border-color:#224e83}
-.article-category-red{background:linear-gradient(125deg,#970b2e,#bd173d);border-color:#a20d31}
+/* Every article category section stays blue, whatever the category (red variant retired). */
+.article-category-red{background:linear-gradient(125deg,#092653,#154980);border-color:#224e83}
 .article-category-heading{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:13px;padding-bottom:11px;border-bottom:1px solid #ffffff40;color:#fff}
 .article-category-heading span{font-size:.75rem;font-weight:700;opacity:.8}
 .article-category-heading h2{margin:0;font-size:1.75rem;line-height:1.25;font-weight:800}
@@ -451,3 +457,60 @@ body{font-family:"Hind Siliguri","Mukta","Noto Sans Devanagari",sans-serif;color
 .main-content{padding-top:18px;padding-bottom:34px}
 .breaking{margin-bottom:19px}
 .story-article .article-image{height:auto;aspect-ratio:auto;object-fit:contain;background:transparent}
+
+/* Give the front page a little newsroom energy without adding more sections. */
+.latest-block{isolation:isolate;padding:12px 0 8px}
+.latest-block:before{position:absolute;z-index:-1;inset:-18px -24px -28px;border-radius:30px;background:radial-gradient(ellipse at 15% 30%,#dce9f8a8,transparent 38%),radial-gradient(ellipse at 85% 8%,#f5dfe5a0,transparent 32%);content:"";pointer-events:none}
+.latest-heading{display:flex;justify-content:space-between;align-items:center}
+.latest-live{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid #cfdae8;border-radius:999px;background:#fff;color:#173d70;font-size:.88rem;font-weight:800;box-shadow:0 5px 16px #102c4c0d}
+.latest-live i{width:8px;height:8px;border-radius:50%;background:#c30d35;box-shadow:0 0 0 4px #c30d351a}
+.latest-card.lead-card{box-shadow:0 24px 52px #102d5140}
+.latest-card.lead-card:after{background:linear-gradient(180deg,transparent 8%,#091b36b8 56%,#a90930f2 100%)}
+.latest-card.lead-card h2{font-size:clamp(1.8rem,3vw,2.5rem);line-height:1.4;text-shadow:0 2px 15px #06152c88}
+.latest-card:not(.lead-card){border-color:#e0e6ee;box-shadow:0 12px 30px #142b4510}
+.latest-card:not(.lead-card):hover{transform:translateY(-4px);box-shadow:0 20px 36px #142b451b}
+.category-section:not(.category-pair-section) .category-story{transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.category-section:not(.category-pair-section) .category-story:hover{transform:translateY(-4px);border-color:#ffffffaa;box-shadow:0 16px 30px #061c3b30}
+.category-pair-section .category-story{transition:transform .2s ease,box-shadow .2s ease}
+.category-pair-section .category-story:hover{transform:translateY(-3px);box-shadow:0 12px 22px #0b2b501a}
+.latest-card a:focus-visible,.category-story a:focus-visible,.category-tile:focus-visible{outline:3px solid #d0183d;outline-offset:3px}
+@media(max-width:620px){.latest-block{padding-top:4px}.latest-block:before{inset:-8px -8px -18px;border-radius:20px}.latest-live{padding:6px 9px;font-size:.77rem}.latest-card.lead-card h2{font-size:clamp(1.35rem,6vw,1.8rem)}}
+@media(prefers-reduced-motion:reduce){.category-section:not(.category-pair-section) .category-story,.category-pair-section .category-story{transition:none}}
+
+/* Keep Nepali text in a font with full Devanagari numeral support. */
+body{font-family:"Noto Sans Devanagari","Hind Siliguri","Mukta",sans-serif}
+body .content-heading h1,body .content-heading h2,body .story-header h1,body .article-category-heading h2,body .article-category-copy h3,body .category-story h3,body .news-card-copy h2,body .article-body{font-family:"Noto Sans Devanagari","Hind Siliguri","Mukta",sans-serif}
+body .content-heading h1,body .content-heading h2,body .story-header h1,body .article-category-heading h2,body .article-category-copy h3,body .category-story h3,body .news-card-copy h2{font-weight:700}
+
+/* Separate the latest-news title and update badge into a clear header row. */
+.latest-block .content-heading.latest-heading{display:flex;justify-content:space-between;align-items:center;gap:22px;margin:0 0 34px;text-align:left}
+.latest-heading h1{font-family:"Noto Sans Devanagari","Hind Siliguri","Mukta",sans-serif;font-size:clamp(2rem,3.2vw,2.7rem);font-weight:700;line-height:1.3;letter-spacing:0}
+.latest-block .content-heading.latest-heading:after{left:0;bottom:-12px;width:82px;transform:none}
+.latest-live{flex:0 0 auto;margin-left:auto}
+.latest-card.lead-card:after,.latest-card:not(.lead-card):after{inset:43% 0 0;background:linear-gradient(180deg,transparent 0%,#06163285 49%,#041b43f5 100%)}
+.latest-card.lead-card h2,.latest-card:not(.lead-card) h2{font-size:clamp(1.7rem,3vw,2.5rem);line-height:1.35}
+
+/* Give every homepage category panel the same deep red brand treatment. */
+.category-section:not(.category-pair-section)[data-category]{border:1px solid #8f0b2b;background:linear-gradient(130deg,#8e0929 0%,#b51236 58%,#970c2c 100%);box-shadow:0 14px 30px #8e09292b}
+.category-section:not(.category-pair-section)[data-category] .content-heading{border-color:#ffffff42}
+.category-section:not(.category-pair-section)[data-category] .content-heading h2{color:#fff}
+.category-section:not(.category-pair-section)[data-category] .more-link{border-color:#f1a9b7;background:#850821;color:#fff}
+.category-section:not(.category-pair-section)[data-category]::before,.category-section:not(.category-pair-section)[data-category]::after{border-color:#ffffff1f;box-shadow:0 0 0 24px #ffffff0a,0 0 0 52px #ffffff06}
+@media(max-width:620px){.latest-block .content-heading.latest-heading{gap:12px;margin-bottom:30px}.latest-heading h1{font-size:clamp(1.75rem,8vw,2.1rem)}.latest-live{gap:6px;padding:6px 9px;font-size:.76rem}.latest-card.lead-card h2,.latest-card:not(.lead-card) h2{font-size:clamp(1.3rem,5.6vw,1.8rem);line-height:1.32}}
+.category-section:not(.category-pair-section)[data-category=sthaniya-taha],.category-section:not(.category-pair-section)[data-category=local-level]{border-color:#123e79;background:linear-gradient(130deg,#092653,#17477b 62%,#0d356d);box-shadow:0 14px 30px #09265330}
+.category-section:not(.category-pair-section)[data-category=sthaniya-taha] .content-heading,.category-section:not(.category-pair-section)[data-category=local-level] .content-heading{border-color:#ffffff42}
+.category-section:not(.category-pair-section)[data-category=sthaniya-taha] .content-heading h2,.category-section:not(.category-pair-section)[data-category=local-level] .content-heading h2{color:#fff}
+.category-section:not(.category-pair-section)[data-category=sthaniya-taha] .more-link,.category-section:not(.category-pair-section)[data-category=local-level] .more-link{border-color:#8db4e4;background:#082653;color:#fff}
+.category-section:not(.category-pair-section)[data-category=sthaniya-taha]::before,.category-section:not(.category-pair-section)[data-category=local-level]::before,.category-section:not(.category-pair-section)[data-category=sthaniya-taha]::after,.category-section:not(.category-pair-section)[data-category=local-level]::after{border-color:#ffffff24;box-shadow:0 0 0 24px #ffffff0a,0 0 0 52px #ffffff06}
+/* Use one calm blue theme for every homepage category panel. */
+:root{--content-max:1240px}
+.category-pair{border-color:#123e79;background:linear-gradient(125deg,#092653 0%,#123e79 58%,#0b2d62 100%);box-shadow:0 16px 34px #09265330}
+.category-pair-section{border-color:#ffffff3d;background:linear-gradient(145deg,#ffffff18,#ffffff0a);box-shadow:0 8px 20px #03163320}
+.category-section:not(.category-pair-section)[data-category]{border-color:#123e79;background:linear-gradient(130deg,#092653 0%,#17477b 62%,#0d356d);box-shadow:0 14px 30px #09265330}
+.category-section:not(.category-pair-section)[data-category] .content-heading{border-color:#ffffff42}
+.category-section:not(.category-pair-section)[data-category] .content-heading h2{color:#fff}
+.category-section:not(.category-pair-section)[data-category] .more-link{border-color:#8db4e4;background:#082653;color:#fff}
+.category-section:not(.category-pair-section)[data-category]::before,.category-section:not(.category-pair-section)[data-category]::after{border-color:#ffffff24;box-shadow:0 0 0 24px #ffffff0a,0 0 0 52px #ffffff06}
+.category-explorer .category-tile span,.article-more-explorer .category-tile span{font-size:1rem;font-weight:700}
+@media(max-width:620px){.category-explorer .category-tile span,.article-more-explorer .category-tile span{font-size:.91rem}}
+.wrap{width:min(var(--content-max),calc(100% - (var(--side-space) * 2)))}

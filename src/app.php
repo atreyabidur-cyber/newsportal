@@ -8,6 +8,31 @@ function ensure_site_settings(PDO $pdo): void {
     $pdo->exec('CREATE TABLE IF NOT EXISTS site_settings (setting_key VARCHAR(100) PRIMARY KEY, setting_value TEXT NOT NULL, updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
     $ready=true;
 }
+function ensure_advertisements_table(PDO $pdo): void {
+    static $ready=false;
+    if($ready) return;
+    $pdo->exec("CREATE TABLE IF NOT EXISTS site_advertisements (id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, slot_key VARCHAR(64) NOT NULL, image_url VARCHAR(1024) NOT NULL, target_url VARCHAR(1024) NULL, alt_text VARCHAR(255) NOT NULL DEFAULT 'विज्ञापन', position INT NOT NULL DEFAULT 0, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX ad_slot_order(slot_key,position,id)) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    $ready=true;
+}
+function site_advertisements(PDO $pdo): array {
+    $grouped=[];
+    try { foreach($pdo->query('SELECT id,slot_key,image_url,target_url,alt_text,position FROM site_advertisements ORDER BY slot_key,position,id')->fetchAll() as $ad) $grouped[(string)$ad['slot_key']][]=$ad; }
+    catch(PDOException $ignored) { return []; }
+    return $grouped;
+}
+function render_ad_slot(array $ads,string $slotKey,string $class=''): void {
+    foreach($ads[$slotKey]??[] as $ad) {
+        $image=trim((string)$ad['image_url']);
+        if($image==='') continue;
+        $target=trim((string)($ad['target_url']??''));
+        $className='site-ad'.($class!==''?' '.trim((string)preg_replace('/[^a-z0-9_-]+/i',' ',$class)):'');
+        echo '<div class="'.e($className).'" data-ad-slot="'.e($slotKey).'">';
+        if($target!=='') echo '<a href="'.e($target).'" target="_blank" rel="sponsored noopener noreferrer">';
+        echo '<img src="'.e($image).'" alt="'.e((string)($ad['alt_text']?:'विज्ञापन')).'" loading="lazy" decoding="async">';
+        if($target!=='') echo '</a>';
+        echo '</div>';
+    }
+}
 function ensure_cms_tables(PDO $pdo): void {
     static $ready=false;
     if($ready) return;
@@ -101,6 +126,13 @@ function media_url(?string $v): string {
     }
     return $path;
 }
+function media_card_url(?string $value): string {
+    return media_url($value);
+}
+// Kept as an alias so call sites don't break; serves the original image.
+function media_thumb_url(?string $value,int $width=640):string{
+    return media_url($value);
+}
 function safe_article_html(string $html): string {
     // WordPress formats plain post_content line breaks through wpautop when rendering.
     // Recreate that behavior for imported posts that store paragraphs as blank lines.
@@ -146,7 +178,8 @@ function upload_image(array $file): string {
     if(!$ext) throw new RuntimeException('Images are converted in your browser before upload. Please use the newsroom image picker.');
     $dir=dirname(__DIR__).'/public/uploads'; if(!is_dir($dir) && !mkdir($dir,0755,true)) throw new RuntimeException('Could not create uploads folder.');
     $name=bin2hex(random_bytes(16)).'.'.$ext;
-    if(!move_uploaded_file($file['tmp_name'],$dir.'/'.$name)) throw new RuntimeException('Could not save the uploaded image.');
+    $path=$dir.'/'.$name;
+    if(!move_uploaded_file($file['tmp_name'],$path)) throw new RuntimeException('Could not save the uploaded image.');
     return '/uploads/'.$name;
 }
 function upload_media(array $file): array {
@@ -160,8 +193,11 @@ function upload_media(array $file): array {
     $dir=dirname(__DIR__).'/public/uploads';
     if(!is_dir($dir) && !mkdir($dir,0755,true)) throw new RuntimeException('मिडिया फोल्डर बनाउन सकिएन।');
     $name=bin2hex(random_bytes(16)).'.'.$types[$info];
-    if(!move_uploaded_file($file['tmp_name'],$dir.'/'.$name)) throw new RuntimeException('मिडिया सुरक्षित गर्न सकिएन।');
-    if(str_starts_with($info,'image/'))@unlink(dirname(__DIR__).'/storage/media-library-index-v2.json');
+    $path=$dir.'/'.$name;
+    if(!move_uploaded_file($file['tmp_name'],$path)) throw new RuntimeException('मिडिया सुरक्षित गर्न सकिएन।');
+    if(str_starts_with($info,'image/')){
+        @unlink(dirname(__DIR__).'/storage/media-library-index-v2.json');
+    }
     return ['url'=>'/uploads/'.$name,'mime'=>$info,'name'=>$name,'size'=>(int)$file['size']];
 }
 function seed_local_preview(PDO $pdo): void {

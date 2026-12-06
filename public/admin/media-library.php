@@ -34,7 +34,9 @@ if(!$cacheLoaded){
         }catch(Throwable $ignored){}
     }
     foreach($variants as $baseUrl=>$options){
-        usort($options,static fn(array $a,array $b):int=>abs($a['area']-300000)<=>abs($b['area']-300000));
+        // Pick the variant closest to ~50k pixels (about 300px wide): plenty for the
+        // picker grid and roughly 10x lighter than the old 300k target.
+        usort($options,static fn(array $a,array $b):int=>abs($a['area']-50000)<=>abs($b['area']-50000));
         if(isset($files[$baseUrl]))$files[$baseUrl]['thumbnail']=$options[0]['url'];
         else{$largest=$options[0];foreach($options as $variant)if($variant['area']>$largest['area'])$largest=$variant;$name=basename(rawurldecode((string)parse_url($baseUrl,PHP_URL_PATH)));$files[$largest['url']]=['name'=>$name,'url'=>$largest['url'],'thumbnail'=>$largest['url']];}
     }
@@ -44,4 +46,7 @@ if(!$cacheLoaded){
 $needle=function_exists('mb_strtolower')?mb_strtolower($query,'UTF-8'):strtolower($query);
 if($needle!=='')$files=array_values(array_filter($files,static function(array $file)use($needle):bool{$name=function_exists('mb_strtolower')?mb_strtolower($file['name'],'UTF-8'):strtolower($file['name']);return str_starts_with($name,$needle);}));
 if($cliRebuild){echo count($files)." original images indexed.\n";exit;}
-echo json_encode(['items'=>$files,'total'=>count($files)],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+$payload=json_encode(['items'=>$files,'total'=>count($files)],JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES);
+// The full index is ~1.6MB; gzip cuts it to ~400KB on any client that accepts it.
+if(isset($_SERVER['HTTP_ACCEPT_ENCODING'])&&str_contains((string)$_SERVER['HTTP_ACCEPT_ENCODING'],'gzip')&&function_exists('gzencode')){header('Content-Encoding: gzip');header('Vary: Accept-Encoding');echo gzencode($payload,6);exit;}
+echo $payload;

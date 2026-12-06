@@ -16,7 +16,6 @@
 /backups/
 /database/
 /logs/
-/AI_PROJECT_HANDOFF.md
 /wordpress-source.example.php
 
 # Uploaded newsroom media is local content, not application source
